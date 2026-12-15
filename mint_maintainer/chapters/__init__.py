@@ -1,15 +1,53 @@
-"""Chapter handlers (one deep module per domain concern)."""
+"""Maintenance chapters grouped by pipeline stage."""
 
-from __future__ import annotations
-
-from mint_maintainer.chapters.apt_updates import runAptUpdates
-from mint_maintainer.chapters.deferred import runDeferredChapter
-from mint_maintainer.chapters.homebrew import runHomebrewUpdates
-from mint_maintainer.chapters.timeshift import runTimeshiftCheckpoint
+from mint_maintainer.chapters.cleanup_storage import (
+    runDeepClean,
+    runDockerCleanup,
+    runKernelCleanup,
+    runLogCleanup,
+    runSearchDatabaseUpdate,
+    runSsdOptimization,
+)
+from mint_maintainer.chapters.ecosystems import (
+    runFirmwareUpdates,
+    runFlatpakUpdates,
+    runGnomeExtensions,
+    runHomebrewUpdates,
+    runPythonToolsUpdates,
+    runSnapUpdates,
+    runStandaloneAppsCheck,
+)
+from mint_maintainer.chapters.health_security import (
+    runDiskHealthCheck,
+    runGpuCheck,
+    runSystemHealthCheck,
+)
+from mint_maintainer.chapters.safety_core import (
+    runAptUpdates,
+    runAutoUpdatesCheck,
+    runPackageSanity,
+    runTimeshiftCheckpoint,
+)
 
 __all__ = [
-    "runAptUpdates",
-    "runDeferredChapter",
-    "runHomebrewUpdates",
     "runTimeshiftCheckpoint",
+    "runHomebrewUpdates",
+    "runAptUpdates",
+    "runPackageSanity",
+    "runFlatpakUpdates",
+    "runSnapUpdates",
+    "runPythonToolsUpdates",
+    "runStandaloneAppsCheck",
+    "runFirmwareUpdates",
+    "runLogCleanup",
+    "runKernelCleanup",
+    "runDiskHealthCheck",
+    "runGnomeExtensions",
+    "runDockerCleanup",
+    "runSearchDatabaseUpdate",
+    "runDeepClean",
+    "runSsdOptimization",
+    "runSystemHealthCheck",
+    "runGpuCheck",
+    "runAutoUpdatesCheck",
 ]

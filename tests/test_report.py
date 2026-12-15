@@ -82,6 +82,32 @@ class TestReportRenderer(unittest.TestCase):
         self.assertIn("IMPORTANT: A restart is required", text)
         self.assertIn("good shape overall", text)
 
+    def test_summary_table_rows_not_wrapped_at_72_cols(self) -> None:
+        sink = io.StringIO()
+        renderer = ReportRenderer(sink=sink)
+        results = [
+            ChapterResult(
+                num=3,
+                slug="apt",
+                summary_label="System Updates",
+                outcome=ChapterOutcome.SUCCESS,
+                notes="Updated & freed 128MB",
+            ),
+        ]
+        metrics = RunMetrics(
+            initial_free_bytes=10 * 1024 * 1024 * 1024,
+            final_free_bytes=10 * 1024 * 1024 * 1024,
+            reboot_required=False,
+            system_label="Linux Mint 22",
+            desktop_label="X-Cinnamon",
+        )
+        renderer.writeSummary(results, metrics, None)
+        lines = renderer.getText().splitlines()
+        matching = [ln for ln in lines if ln.startswith("System Updates")]
+        self.assertEqual(len(matching), 1)
+        self.assertGreater(len(matching[0]), 72)
+        self.assertIn("Updated & freed 128MB", matching[0])
+
 
 if __name__ == "__main__":
     unittest.main()

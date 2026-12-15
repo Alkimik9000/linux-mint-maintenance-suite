@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -17,7 +18,12 @@ from mint_maintainer.model import (
 from mint_maintainer.registry import filterSpecs, getChapterSpecs, getHandlerMap
 from mint_maintainer.report import ReportRenderer
 from mint_maintainer.runtime import HostRuntime
-from mint_maintainer.utils import detectDesktopLabel, detectOsLabel, resolveReportDir
+from mint_maintainer.utils import (
+    detectDesktopLabel,
+    detectOsLabel,
+    resolveDesktopUser,
+    resolveReportDir,
+)
 
 
 def buildSystemLabel(host: HostRuntime) -> str:
@@ -35,6 +41,37 @@ def buildSystemLabel(host: HostRuntime) -> str:
 
 def buildDesktopLabel(host: HostRuntime) -> str:
     return detectDesktopLabel(host.getEnviron())
+
+
+def _chownPathsToDesktopUser(targets: List[Path]) -> None:
+    if os.geteuid() != 0:
+        return
+    _name, uid, gid, _home = resolveDesktopUser()
+    if uid == 0:
+        return
+    for target in targets:
+        try:
+            if target.exists():
+                os.chown(target, uid, gid)
+        except OSError:
+            pass
+
+
+def _collectNewReportDirs(report_dir: Path) -> List[Path]:
+    if os.geteuid() != 0:
+        return []
+    _name, uid, _gid, desktop_home = resolveDesktopUser()
+    if uid == 0:
+        return []
+    new_dirs: List[Path] = []
+    candidate: Path = report_dir
+    while candidate != candidate.parent and not candidate.exists():
+        if desktop_home in candidate.parents:
+            new_dirs.append(candidate)
+        candidate = candidate.parent
+    if not new_dirs and not report_dir.exists():
+        new_dirs.append(report_dir)
+    return list(reversed(new_dirs))
 
 
 def runPipeline(
@@ -65,7 +102,9 @@ def runPipeline(
     )
     report_path: Optional[str] = None
     if report_dir is not None:
+        new_dirs = _collectNewReportDirs(report_dir)
         report_dir.mkdir(parents=True, exist_ok=True)
+        _chownPathsToDesktopUser(new_dirs)
         stamp: datetime = now or datetime.now()
         report_path = str(
             report_dir
@@ -113,7 +152,18 @@ def runPipeline(
 
     if report_path:
         renderer.persist(report_path)
+        _chownPathsToDesktopUser([Path(report_path)])
 
-    # Ensure attention outcomes are visible even when all deferred.
-    _ = ChapterOutcome
+    if not config.dry_run and host.commandExists("notify-send"):
+        issues: int = sum(
+            1 for res in results if res.outcome == ChapterOutcome.ATTENTION
+        )
+        if issues == 0:
+            title: str = "✅ Maintenance Complete!"
+            body: str = "All tasks successful. Report saved."
+        else:
+            title = "⚠️ Maintenance Complete"
+            body = str(issues) + " items need attention. Check report."
+        host.execUser("send desktop notification", ["notify-send", title, body])
+
     return results

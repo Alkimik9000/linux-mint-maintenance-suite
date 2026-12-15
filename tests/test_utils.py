@@ -28,6 +28,8 @@ class TestUtils(unittest.TestCase):
     def test_format_bytes_as_mb(self) -> None:
         self.assertEqual(formatBytesAsMb(5 * 1024 * 1024), 5)
         self.assertEqual(formatBytesAsMb(-2 * 1024 * 1024), -2)
+        self.assertEqual(formatBytesAsMb(-1), 0)
+        self.assertEqual(formatBytesAsMb(-(1024 * 1024) - 10), -1)
 
     def test_detect_os_label(self) -> None:
         raw: str = 'NAME="Linux Mint"\nPRETTY_NAME="Linux Mint 22"\n'

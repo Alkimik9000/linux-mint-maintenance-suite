@@ -10,7 +10,6 @@ from mint_maintainer.utils import (
     CH_WIDTH,
     STATUS_ATTENTION,
     STATUS_COMPLETE,
-    STATUS_DEFERRED,
     STATUS_SKIPPED,
     STATUS_SUCCESS,
     formatBytesAsMb,
@@ -25,8 +24,6 @@ def outcomeToStatus(outcome: ChapterOutcome) -> str:
         return STATUS_ATTENTION
     if outcome == ChapterOutcome.SKIPPED:
         return STATUS_SKIPPED
-    if outcome == ChapterOutcome.DEFERRED:
-        return STATUS_DEFERRED
     return STATUS_ATTENTION
 
 
@@ -42,14 +39,17 @@ class ReportRenderer:
         self._sink: Optional[TextIO] = sink
         self.report_path: Optional[str] = report_path
 
+    def rawLine(self, text: str) -> None:
+        self._lines.append(text)
+        if self._sink is not None:
+            self._sink.write(text + "\n")
+            self._sink.flush()
+
     def say(self, text: str, *, is_error: bool = False) -> None:
         prefix: str = "⚠️  " if is_error else ""
         body: str = prefix + text
         for line in wrapText(body, CH_WIDTH):
-            self._lines.append(line)
-            if self._sink is not None:
-                self._sink.write(line + "\n")
-                self._sink.flush()
+            self.rawLine(line)
 
     def chapterHeader(self, num: int, title: str) -> None:
         self.say("")
@@ -121,8 +121,8 @@ class ReportRenderer:
                 "-" * 30,
             )
         )
-        self.say(header)
-        self.say(rule)
+        self.rawLine(header)
+        self.rawLine(rule)
 
         issues: int = 0
         for result in results:
@@ -135,7 +135,7 @@ class ReportRenderer:
                 "%-30s | %-20s | %-30s"
                 % (result.summary_label, status, result.notes)
             )
-            self.say(row)
+            self.rawLine(row)
 
         delta_mb: int = formatBytesAsMb(
             metrics.final_free_bytes - metrics.initial_free_bytes

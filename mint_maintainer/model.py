@@ -11,7 +11,6 @@ class ChapterOutcome(str, Enum):
     SUCCESS = "success"
     ATTENTION = "attention"
     SKIPPED = "skipped"
-    DEFERRED = "deferred"
 
 
 @dataclass(frozen=True)

@@ -8,7 +8,7 @@ test:
 check: test lint-syntax
 
 lint-syntax:
-	$(PYTHON) -m compileall -q mint_maintainer
+	$(PYTHON) -m compileall -q mint_maintainer tests
 	bash -n mint-maintainer.sh
 
 dry-run-help:

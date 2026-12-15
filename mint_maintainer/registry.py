@@ -4,10 +4,28 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Tuple
 
-from mint_maintainer.chapters.apt_updates import runAptUpdates
-from mint_maintainer.chapters.deferred import runDeferredChapter
-from mint_maintainer.chapters.homebrew import runHomebrewUpdates
-from mint_maintainer.chapters.timeshift import runTimeshiftCheckpoint
+from mint_maintainer.chapters import (
+    runAptUpdates,
+    runAutoUpdatesCheck,
+    runDeepClean,
+    runDiskHealthCheck,
+    runDockerCleanup,
+    runFirmwareUpdates,
+    runFlatpakUpdates,
+    runGnomeExtensions,
+    runGpuCheck,
+    runHomebrewUpdates,
+    runKernelCleanup,
+    runLogCleanup,
+    runPackageSanity,
+    runPythonToolsUpdates,
+    runSearchDatabaseUpdate,
+    runSnapUpdates,
+    runSsdOptimization,
+    runStandaloneAppsCheck,
+    runSystemHealthCheck,
+    runTimeshiftCheckpoint,
+)
 from mint_maintainer.model import ChapterHandler, ChapterSpec, RunConfig
 
 # (num, slug, title, toc_label, summary_label, required_tool, on_missing)
@@ -222,16 +240,28 @@ def getChapterSpecs() -> List[ChapterSpec]:
 
 
 def getHandlerMap() -> Dict[int, ChapterHandler]:
-    specs: List[ChapterSpec] = getChapterSpecs()
-    by_num: Dict[int, ChapterSpec] = {spec.num: spec for spec in specs}
-    handlers: Dict[int, ChapterHandler] = {
+    return {
         1: runTimeshiftCheckpoint,
         2: runHomebrewUpdates,
         3: runAptUpdates,
+        4: runPackageSanity,
+        5: runFlatpakUpdates,
+        6: runSnapUpdates,
+        7: runPythonToolsUpdates,
+        8: runStandaloneAppsCheck,
+        9: runFirmwareUpdates,
+        10: runLogCleanup,
+        11: runKernelCleanup,
+        12: runDiskHealthCheck,
+        13: runGnomeExtensions,
+        14: runDockerCleanup,
+        15: runSearchDatabaseUpdate,
+        16: runDeepClean,
+        17: runSsdOptimization,
+        18: runSystemHealthCheck,
+        19: runGpuCheck,
+        20: runAutoUpdatesCheck,
     }
-    for num in range(4, 21):
-        handlers[num] = runDeferredChapter(by_num[num])
-    return handlers
 
 
 def filterSpecs(

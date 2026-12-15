@@ -14,7 +14,6 @@ CH_WIDTH: int = 72
 STATUS_SUCCESS: str = "✅ Success"
 STATUS_ATTENTION: str = "⚠️ Needs Attention"
 STATUS_SKIPPED: str = "Skipped"
-STATUS_DEFERRED: str = "Deferred (port pending)"
 STATUS_COMPLETE: str = "✅ Complete"
 
 
@@ -38,7 +37,7 @@ def wrapText(text: str, width: int = CH_WIDTH) -> List[str]:
 
 def formatBytesAsMb(delta_bytes: int) -> int:
     """Convert a byte delta to whole megabytes (truncating toward zero)."""
-    return int(delta_bytes // (1024 * 1024))
+    return int(delta_bytes / (1024 * 1024))
 
 
 def resolveDesktopUser() -> Tuple[str, int, int, Path]:
