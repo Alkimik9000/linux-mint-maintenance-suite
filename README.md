@@ -1,23 +1,27 @@
 # Linux Mint Maintenance Suite
 
 <p align="center">
-  <strong>21-chapter safety-first Linux maintenance &amp; disk-reclaim automation suite with dry-run previews, Timeshift checkpoints, and narrated reports.</strong>
+  <strong>21-chapter safety-first Linux Mint &amp; Ubuntu maintenance and disk-reclaim suite with dry-run previews, Timeshift checkpoints, and plain-English reports.</strong>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python"/>
-  <img src="https://img.shields.io/badge/Linux%20Mint-87CF3E?logo=linuxmint&logoColor=white" alt="Linux Mint"/>
-  <img src="https://img.shields.io/badge/Ubuntu%2024.04%20Base-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu 24.04"/>
-  <img src="https://img.shields.io/badge/deps-stdlib%20only-success" alt="stdlib only"/>
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+"/>
+  <img src="https://img.shields.io/badge/Linux%20Mint%20%2F%20Ubuntu-87CF3E?logo=linuxmint&logoColor=white" alt="Linux Mint / Ubuntu"/>
+  <img src="https://img.shields.io/badge/Dependencies-Stdlib%20Only-10B981" alt="Stdlib Only"/>
+  <img src="https://img.shields.io/badge/Tests-51%20Unit%20Tests-10B981" alt="51 Unit Tests"/>
+  <img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT License"/>
 </p>
 
 ---
 
-## Overview
+## Operational Highlights
 
-`mint-maintainer.sh` keeps Linux Mint / Ubuntu systems updated, clean, and healthy — while writing a clear, plain-English TXT report summarizing every action and disk space reclaimed.
+`mint-maintainer.sh` keeps Linux Mint and Ubuntu 24.04 workstations updated, clean, and verifiable while generating plain-English TXT and Markdown health reports:
 
-The engine is a **zero-pip** Python 3.12+ stdlib package ([`mint_maintainer/`](mint_maintainer/)) behind a thin Bash launcher ([`mint-maintainer.sh`](mint-maintainer.sh)). Every OS query and mutation flows through a single `HostRuntime` boundary so `dry-run` cannot leak `apt`/`sudo` side effects and root vs. desktop-user commands (`brew`, `flatpak`, `pipx`, `gnome-extensions`, `bleachbit`, `notify-send`) execute in the right security context.
+- **Safety Checkpoints First:** Annotates the latest RSYNC Timeshift `info.json` atomically before system changes so rollback state stays traceable.
+- **Dry-Run Mode Everywhere:** Preview every package cleanup, cache reclaim, and service check before modifying disk state.
+- **Zero External Dependencies:** Pure Python 3.12 standard library plus Bash, verified across macOS and Linux via `make check` (`compileall` + `bash -n` + **51 unit tests**).
+- **Predictable Behavior:** Never silently installs missing tools or starts unexpected background daemons unless explicitly opted in.
 
 ---
 
